@@ -37,7 +37,7 @@ def _cache_path(url):
     return CACHE_DIR / (hashlib.sha256(url.encode()).hexdigest() + ".html")
 
 
-def fetch(url, params=None):
+def fetch(url, params=None, delay=MIN_DELAY):
     """Return page text, from cache if available. Raises if robots.txt disallows."""
     full = requests.Request("GET", url, params=params).prepare().url
     path = _cache_path(full)
@@ -48,7 +48,7 @@ def fetch(url, params=None):
         raise PermissionError(f"robots.txt disallows {full}")
 
     host = urlparse(full).netloc
-    wait = MIN_DELAY - (time.time() - _last_request.get(host, 0))
+    wait = delay - (time.time() - _last_request.get(host, 0))
     if wait > 0:
         time.sleep(wait)
 
